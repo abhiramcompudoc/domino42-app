@@ -16,14 +16,20 @@ This workspace contains a clean-room Swift/SwiftUI implementation of a **42 Domi
 The reference Android package and an **apktool** decode tree are **not committed** (smaller clones; you supply your own copy where you have rights to use it). Parity notes in `APK_SPEC.md` and `APK_PARITY_AUDIT.md` refer to paths like `decoded_apk/smali/...` as a conventional layout.
 
 1. Obtain the reference APK (same artifact your team is allowed to inspect), and save it in the repo root as `42_6.5_APKPure.apk` (or adjust the name and commands below).
-2. Install [apktool](https://apktool.org/) (or your preferred decode pipeline).
-3. Decode into the path the docs expect:
+2. Decode with **apktool** into the path the docs expect — pick one:
+   - Bundled jar (no global install):
+
+```bash
+java -jar tools/apktool.jar d -f -o decoded_apk 42_6.5_APKPure.apk
+```
+
+   - Or a [system-installed apktool](https://apktool.org/):
 
 ```bash
 apktool d -f -o decoded_apk 42_6.5_APKPure.apk
 ```
 
-After that, local paths such as `decoded_apk/smali/com/gmail/droid42app/Game.smali` match the audit documents. Nothing in the shipped iOS app reads these files at runtime.
+3. After that, local paths such as `decoded_apk/smali/com/gmail/droid42app/Game.smali` match the audit documents. Nothing in the shipped iOS app reads these files at runtime.
 
 ## Open in Xcode
 
