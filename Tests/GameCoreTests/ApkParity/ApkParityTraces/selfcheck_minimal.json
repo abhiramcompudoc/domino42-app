@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "game": {
+    "seed": 1,
+    "dealer": "north"
+  },
+  "actions": [
+    { "type": "newHand" }
+  ]
+}
+
