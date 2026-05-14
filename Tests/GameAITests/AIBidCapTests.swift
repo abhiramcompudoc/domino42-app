@@ -165,5 +165,51 @@ final class AIBidCapTests: XCTestCase {
             XCTAssertEqual(bid, .pass)
         }
     }
+
+    /// Three tiles in likely trump but **no** double in that suit, <2 doubles in hand — do not open 31 (prefer 30 or pass).
+    func testChooseBid_DoesNotOpen31OnFreshAuctionWithThinTrumpAndNoDoubleInSuit() {
+        let ai = GameAI()
+        var state = GameState(rules: Ruleset(), seed: 1778688009, dealer: .north)
+        state.phase = .bidding(current: .east, highest: .init())
+        // Three sixes without 6-6; one other double; avoid count tiles (no 6-4 / 5-5 / 5-0 / 4-1 / 3-2 / 6-0).
+        state.hands[.east] = [
+            Domino(6, 5), Domino(6, 3), Domino(6, 2),
+            Domino(1, 1), Domino(0, 1), Domino(2, 4), Domino(3, 5),
+        ].map { $0.normalized }
+
+        let hand = state.hands[.east]!
+        let ev = BidEvaluator(hand: hand)
+        XCTAssertEqual(ev.likelyTrumpSuit().trumpLength, 3)
+        XCTAssertFalse(ev.likelyTrumpSuit().hasDouble)
+        XCTAssertEqual(hand.filter(\.isDouble).count, 1)
+        XCTAssertLessThan(ev.estimateMakeProbability(bidValue: 31), 0.62)
+
+        let cfg = AIConfig(difficulty: .normal, hideRareBids: false, neverBids: false, aggression: .veryAggressive)
+        let bid = ai.chooseBid(state: state, seat: .east, config: cfg)
+        if case .points(let v) = bid {
+            XCTAssertLessThanOrEqual(v, 30)
+        } else {
+            XCTAssertEqual(bid, .pass)
+        }
+    }
+
+    /// Own the trump double with 3+ length — opening 31+ remains available on a fresh auction.
+    func testChooseBid_CanOpen31OrHigherOnFreshAuctionWithTrumpDoubleAndLength() {
+        let ai = GameAI()
+        var state = GameState(rules: Ruleset(), seed: 501, dealer: .north)
+        state.phase = .bidding(current: .east, highest: .init())
+        state.hands[.east] = [
+            Domino(6, 6), Domino(6, 5), Domino(6, 4),
+            Domino(5, 2), Domino(4, 1), Domino(3, 0), Domino(1, 0),
+        ].map { $0.normalized }
+
+        let cfg = AIConfig(difficulty: .normal, hideRareBids: false, neverBids: false, aggression: .veryAggressive)
+        let bid = ai.chooseBid(state: state, seat: .east, config: cfg)
+        guard case .points(let v) = bid else {
+            XCTFail("Expected a numeric open with strong sixes + double, got \(bid)")
+            return
+        }
+        XCTAssertGreaterThanOrEqual(v, 31)
+    }
 }
 

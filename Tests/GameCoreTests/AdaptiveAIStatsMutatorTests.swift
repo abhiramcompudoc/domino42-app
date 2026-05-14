@@ -21,5 +21,15 @@ final class AdaptiveAIStatsMutatorTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(stats.openRateShort.value, 0)
         XCTAssertLessThanOrEqual(stats.openRateShort.value, 1)
     }
+
+    func testJumpAuctionSignals_UpdateJumpEMA() {
+        var stats = AdaptiveAIStats()
+        AdaptiveAIStatsMutator.apply(.humanAggressiveAuctionSignal, to: &stats)
+        XCTAssertTrue(stats.jumpBidRateShort.isInitialized)
+        XCTAssertGreaterThan(stats.jumpBidRateShort.value, 0.9)
+
+        AdaptiveAIStatsMutator.apply(.humanMildPointsAuction, to: &stats)
+        XCTAssertLessThan(stats.jumpBidRateShort.value, 0.9)
+    }
 }
 
