@@ -47,14 +47,14 @@ public struct GameplayTraceEnvelope: Sendable, Codable, Equatable {
     }
 
     public func jsonData(encoder: JSONEncoder = JSONEncoder()) throws -> Data {
-        var enc = encoder
+        let enc = encoder
         enc.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         enc.dateEncodingStrategy = .iso8601
         return try enc.encode(self)
     }
 
     public static func decode(from data: Data, decoder: JSONDecoder = JSONDecoder()) throws -> GameplayTraceEnvelope {
-        var dec = decoder
+        let dec = decoder
         dec.dateDecodingStrategy = .iso8601
         return try dec.decode(GameplayTraceEnvelope.self, from: data)
     }
