@@ -87,11 +87,11 @@ public final class GameStore: ObservableObject {
             // Record human actions for undo.
             history.append(.init(state: state, action: action))
             let phaseBefore = state.phase
+            recordAdaptiveEventsBeforeHumanAction(state: state, action: action)
             var s = state
             try engine.reduce(state: &s, action: action)
             state = s
             traceActions.append(action)
-            recordAdaptiveEvents(action: action)
             processTrickLingerTransition(action: action, phaseBefore: phaseBefore)
             scheduleAutosave()
             autoSkipIfHumanAlreadyPassedOut()
@@ -107,23 +107,39 @@ public final class GameStore: ObservableObject {
         }
     }
 
-    private func recordAdaptiveEvents(action: GameAction) {
+    private func recordAdaptiveEventsBeforeHumanAction(state: GameState, action: GameAction) {
         guard settings.adaptiveAIEnabled else { return }
-        switch action {
-        case .bid(let seat, let contract):
-            guard seat == humanSeat else { return }
-            let opened = (contract != .pass)
-            let bidValue: Int? = switch contract {
-            case .points(let v): v
-            case .marks(let m, _): 42 * m
-            default: nil
+        guard case .bid(let seat, let contract) = action, seat == humanSeat else { return }
+
+        if case .points = contract {
+            if shouldRecordAggressiveAuction(state: state, contract: contract) {
+                mutateAdaptiveStatsForActiveProfile { stats in
+                    AdaptiveAIStatsMutator.apply(.humanAggressiveAuctionSignal, to: &stats)
+                }
+            } else {
+                mutateAdaptiveStatsForActiveProfile { stats in
+                    AdaptiveAIStatsMutator.apply(.humanMildPointsAuction, to: &stats)
+                }
             }
-            mutateAdaptiveStatsForActiveProfile { stats in
-                AdaptiveAIStatsMutator.apply(.humanBid(opened: opened, bidValue: bidValue), to: &stats)
-            }
-        default:
-            break
         }
+
+        let opened = (contract != .pass)
+        let bidValue: Int? = switch contract {
+        case .points(let v): v
+        case .marks(let m, _): 42 * m
+        default: nil
+        }
+        mutateAdaptiveStatsForActiveProfile { stats in
+            AdaptiveAIStatsMutator.apply(.humanBid(opened: opened, bidValue: bidValue), to: &stats)
+        }
+    }
+
+    private func shouldRecordAggressiveAuction(state: GameState, contract: Contract) -> Bool {
+        guard case .points(let v) = contract else { return false }
+        guard case .bidding(_, let highest) = state.phase else { return false }
+        if highest.contract == nil { return v >= 33 }
+        if case .points(let pv) = highest.contract { return v - pv >= 2 }
+        return false
     }
 
     private func recordAdaptiveHandOutcomeIfAvailable() {
@@ -225,6 +241,23 @@ public final class GameStore: ObservableObject {
 
     public func makeDebugTrace() -> GameTrace {
         GameTrace(initial: traceInitialSnapshot, actions: traceActions)
+    }
+
+    /// Export trace plus rules fingerprint and optional human seat for offline tooling / fixtures.
+    public func makeGameplayTraceEnvelope(appVersion: String? = nil) -> GameplayTraceEnvelope {
+        let trace = makeDebugTrace()
+        let fp = GameplayTraceEnvelope.fingerprint(for: trace.initial.state)
+        let ver = appVersion ?? (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
+        return GameplayTraceEnvelope(
+            trace: trace,
+            rulesFingerprint: fp,
+            appVersion: ver,
+            humanSeatRaw: humanSeat.rawValue
+        )
+    }
+
+    public func makeGameplayTraceExportData(appVersion: String? = nil) throws -> Data {
+        try makeGameplayTraceEnvelope(appVersion: appVersion).jsonData()
     }
 
     public func loadFromDebugTrace(_ trace: GameTrace) throws {

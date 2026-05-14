@@ -14,7 +14,7 @@ struct DebugTraceView: View {
                 DesignTheme.background(highContrast: store.settings.highContrastEnabled).ignoresSafeArea()
                 VStack(alignment: .leading, spacing: 12) {
 #if DEBUG
-                    Text("Paste a debug trace JSON to replay the exact game actions deterministically.")
+                    Text("Paste a gameplay trace envelope (preferred) or a raw GameTrace JSON to replay deterministically.")
                         .font(.callout)
                         .foregroundStyle(.primary.opacity(0.85))
 
@@ -64,7 +64,9 @@ struct DebugTraceView: View {
             // Convenience: if the user opens this screen, prefill with the current trace
             // so it can be copied/edited quickly.
             if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                if let json = store.makeDebugTrace().toPrettyJSONString() {
+                if let s = prettyGameplayExportString() {
+                    text = s
+                } else if let json = store.makeDebugTrace().toPrettyJSONString() {
                     text = json
                 }
             }
@@ -75,13 +77,27 @@ struct DebugTraceView: View {
     private func loadTrace() {
         do {
             let data = Data(text.utf8)
-            let trace = try JSONDecoder().decode(GameTrace.self, from: data)
+            let trace: GameTrace
+            if let envelope = try? GameplayTraceEnvelope.decode(from: data) {
+                trace = envelope.trace
+            } else {
+                trace = try JSONDecoder().decode(GameTrace.self, from: data)
+            }
             try store.loadFromDebugTrace(trace)
             status = "Loaded trace successfully."
             dismiss()
         } catch {
             status = "Failed to load: \(error)"
         }
+    }
+
+    /// Pretty JSON for the gameplay export envelope (rules fingerprint, optional app version, trace).
+    private func prettyGameplayExportString() -> String? {
+        guard let data = try? store.makeGameplayTraceExportData() else { return nil }
+        guard let obj = try? JSONSerialization.jsonObject(with: data),
+              let out = try? JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted, .sortedKeys])
+        else { return nil }
+        return String(data: out, encoding: .utf8)
     }
 }
 
