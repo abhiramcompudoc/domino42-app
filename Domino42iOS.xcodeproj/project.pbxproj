@@ -10,6 +10,10 @@
 		0300502DB736855C3471E747 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F137C0AAAA1F9487A196665 /* SettingsView.swift */; };
 		0B1C2D3E4F5A6B7C8D9E0F1A /* DebugTraceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8C7D6E5F4A3B2C1D0E9F8A /* DebugTraceView.swift */; };
 		0A1B2C3D4E5F60718293A4B5 /* GameTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A1C3D4E5F60718293A4B5C /* GameTrace.swift */; };
+		B7E1A2C3D4E5F60718293A502 /* GameTraceExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E1A2C3D4E5F60718293A501 /* GameTraceExport.swift */; };
+		B7E1A2C3D4E5F60718293A504 /* ShallowRolloutTeacher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E1A2C3D4E5F60718293A503 /* ShallowRolloutTeacher.swift */; };
+		B7E1A2C3D4E5F60718293A506 /* TraceFeatureExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E1A2C3D4E5F60718293A505 /* TraceFeatureExporter.swift */; };
+		B7E1A2C3D4E5F60718293A508 /* GameplayMLPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E1A2C3D4E5F60718293A507 /* GameplayMLPolicy.swift */; };
 		E4D2111C5F60718293A4B90 /* DrillLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4D2111C5F60718293A4B91 /* DrillLibrary.swift */; };
 		E4A2111C5F60718293A4B90 /* AIRationale.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4A2111C5F60718293A4B91 /* AIRationale.swift */; };
 		E4F2111C5F60718293A4B90 /* PracticeGoals.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F2111C5F60718293A4B91 /* PracticeGoals.swift */; };
@@ -40,6 +44,7 @@
 		A1B2C3D4E5F60718293A4B6F /* PatternCounter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B70 /* PatternCounter.swift */; };
 		A1B2C3D4E5F60718293A4B71 /* StrategyBandit.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B72 /* StrategyBandit.swift */; };
 		A1B2C3D4E5F60718293A4B73 /* EndgameLookahead.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B74 /* EndgameLookahead.swift */; };
+		F1E2D3C4B5A6978899AAB7CD /* TableInference.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978899AAB7CE /* TableInference.swift */; };
 		307D0EC59210D9C5C93E434B /* BidPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F8910CF9E9DC42A5F5E972C /* BidPickerSheet.swift */; };
 		31BB3E4334AE642A81D1390A /* TrumpPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 168C87809C539709E2CC1A2B /* TrumpPickerSheet.swift */; };
 		31F2778BD923B0BDEEC81395 /* pip6rc.png in Resources */ = {isa = PBXBuildFile; fileRef = 1B70962D384FE616AA3BC9D1 /* pip6rc.png */; };
@@ -167,6 +172,7 @@
 		A1B2C3D4E5F60718293A4B70 /* PatternCounter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PatternCounter.swift; path = Sources/GameAI/PatternCounter.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B72 /* StrategyBandit.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = StrategyBandit.swift; path = Sources/GameAI/StrategyBandit.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B74 /* EndgameLookahead.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EndgameLookahead.swift; path = Sources/GameAI/EndgameLookahead.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978899AAB7CE /* TableInference.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TableInference.swift; path = Sources/GameAI/TableInference.swift; sourceTree = "<group>"; };
 		10AACF398A2D601AA3E03A41 /* RootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RootView.swift; path = Sources/GameUI/Views/RootView.swift; sourceTree = "<group>"; };
 		8A7B6C5D4E3F2019A8B7C6D5 /* Pasteboard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Pasteboard.swift; path = Sources/GameUI/Utils/Pasteboard.swift; sourceTree = "<group>"; };
 		9B8C7D6E5F4A3B2C1D0E9F8A /* DebugTraceView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DebugTraceView.swift; path = Sources/GameUI/Views/DebugTraceView.swift; sourceTree = "<group>"; };
@@ -191,6 +197,10 @@
 		A1B2C3D4E5F60718293A4B6A /* AdaptiveAIStats.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AdaptiveAIStats.swift; path = Sources/GameCore/AdaptiveAIStats.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B6C /* AdaptiveAIStatsMutator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AdaptiveAIStatsMutator.swift; path = Sources/GameCore/AdaptiveAIStatsMutator.swift; sourceTree = "<group>"; };
 		F7A1C3D4E5F60718293A4B5C /* GameTrace.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GameTrace.swift; path = Sources/GameCore/GameTrace.swift; sourceTree = "<group>"; };
+		B7E1A2C3D4E5F60718293A501 /* GameTraceExport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GameTraceExport.swift; path = Sources/GameCore/GameTraceExport.swift; sourceTree = "<group>"; };
+		B7E1A2C3D4E5F60718293A503 /* ShallowRolloutTeacher.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ShallowRolloutTeacher.swift; path = Sources/GameAI/ShallowRolloutTeacher.swift; sourceTree = "<group>"; };
+		B7E1A2C3D4E5F60718293A505 /* TraceFeatureExporter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TraceFeatureExporter.swift; path = Sources/GameAI/TraceFeatureExporter.swift; sourceTree = "<group>"; };
+		B7E1A2C3D4E5F60718293A507 /* GameplayMLPolicy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GameplayMLPolicy.swift; path = Sources/GameAI/GameplayMLPolicy.swift; sourceTree = "<group>"; };
 		E4D2111C5F60718293A4B91 /* DrillLibrary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DrillLibrary.swift; path = Sources/GameCore/DrillLibrary.swift; sourceTree = "<group>"; };
 		E4A2111C5F60718293A4B91 /* AIRationale.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AIRationale.swift; path = Sources/GameAI/AIRationale.swift; sourceTree = "<group>"; };
 		E4F2111C5F60718293A4B91 /* PracticeGoals.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PracticeGoals.swift; path = Sources/GameUI/PracticeGoals.swift; sourceTree = "<group>"; };
@@ -420,6 +430,10 @@
 				A1B2C3D4E5F60718293A4B70 /* PatternCounter.swift */,
 				A1B2C3D4E5F60718293A4B72 /* StrategyBandit.swift */,
 				A1B2C3D4E5F60718293A4B74 /* EndgameLookahead.swift */,
+				F1E2D3C4B5A6978899AAB7CE /* TableInference.swift */,
+				B7E1A2C3D4E5F60718293A503 /* ShallowRolloutTeacher.swift */,
+				B7E1A2C3D4E5F60718293A505 /* TraceFeatureExporter.swift */,
+				B7E1A2C3D4E5F60718293A507 /* GameplayMLPolicy.swift */,
 				E4A2111C5F60718293A4B91 /* AIRationale.swift */,
 			);
 			name = GameAI;
@@ -481,6 +495,7 @@
 				A1B2C3D4E5F60718293A4B64 /* GameEngine+ApkTrickValues.swift */,
 				A1B2C3D4E5F60718293A4B66 /* GameEngine+ApkScoring.swift */,
 				F7A1C3D4E5F60718293A4B5C /* GameTrace.swift */,
+				B7E1A2C3D4E5F60718293A501 /* GameTraceExport.swift */,
 				E4D2111C5F60718293A4B91 /* DrillLibrary.swift */,
 				A618461A05516BC2F9AFAD18 /* GameState.swift */,
 				26BDA6A27464A03CBE4BFD0E /* Persistence.swift */,
@@ -776,6 +791,7 @@
 				A1B2C3D4E5F60718293A4B63 /* GameEngine+ApkTrickValues.swift in Sources */,
 				A1B2C3D4E5F60718293A4B65 /* GameEngine+ApkScoring.swift in Sources */,
 				0A1B2C3D4E5F60718293A4B5 /* GameTrace.swift in Sources */,
+				B7E1A2C3D4E5F60718293A502 /* GameTraceExport.swift in Sources */,
 				E4D2111C5F60718293A4B90 /* DrillLibrary.swift in Sources */,
 				AC5D06F04222292430C5749D /* GameState.swift in Sources */,
 				D2E3A7748D6D274A5EA3B2B4 /* Persistence.swift in Sources */,
@@ -827,6 +843,10 @@
 				A1B2C3D4E5F60718293A4B6F /* PatternCounter.swift in Sources */,
 				A1B2C3D4E5F60718293A4B71 /* StrategyBandit.swift in Sources */,
 				A1B2C3D4E5F60718293A4B73 /* EndgameLookahead.swift in Sources */,
+				F1E2D3C4B5A6978899AAB7CD /* TableInference.swift in Sources */,
+				B7E1A2C3D4E5F60718293A504 /* ShallowRolloutTeacher.swift in Sources */,
+				B7E1A2C3D4E5F60718293A506 /* TraceFeatureExporter.swift in Sources */,
+				B7E1A2C3D4E5F60718293A508 /* GameplayMLPolicy.swift in Sources */,
 				E4A2111C5F60718293A4B90 /* AIRationale.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
