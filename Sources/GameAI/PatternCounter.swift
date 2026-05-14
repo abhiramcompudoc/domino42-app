@@ -20,9 +20,13 @@ public enum PatternCounter {
         let made = stats.contractsMadeRateLong.isInitialized ? stats.contractsMadeRateLong.value : 0.5
         let illegal = stats.illegalAttemptRateLong.isInitialized ? stats.illegalAttemptRateLong.value : 0.0
         let defenderStop = stats.defenderStopRateLong.isInitialized ? stats.defenderStopRateLong.value : 0.5
+        let jump = stats.jumpBidRateLong.isInitialized ? stats.jumpBidRateLong.value : 0.35
 
         // If illegal attempts are high, avoid “punishing” lines; stay conservative.
         if illegal > 0.25 { return .conservativeDefense }
+
+        // Frequent jump-bidding + willingness to open → pull trumps / pressure.
+        if jump > 0.52, open > 0.55, made > 0.45 { return .aggressiveTrumpPull }
 
         // If player is skilled and opens often, push a tougher defense.
         if made > 0.7, open > 0.65 { return .trumpHoldDefense }

@@ -121,7 +121,12 @@ public struct AIConfig: Sendable, Codable, Equatable {
 }
 
 public struct GameAI: Sendable {
-    public init() {}
+    /// Optional learned play overlay (CoreML path in future). Heuristics remain primary.
+    public var gameplayPolicyOverlay: (any GameplayPolicyScoring)?
+
+    public init(gameplayPolicyOverlay: (any GameplayPolicyScoring)? = nil) {
+        self.gameplayPolicyOverlay = gameplayPolicyOverlay
+    }
 
     public func chooseBid(state: GameState, seat: Seat, config: AIConfig) -> Contract {
         let engine = GameEngine()
@@ -403,15 +408,53 @@ public struct GameAI: Sendable {
         // Prefer the max-EV bid in slice; keep a small deterministic jitter so AI seats differ.
         let best = slice.max(by: { evaluator.expectedValue(for: $0) < evaluator.expectedValue(for: $1) })!
         let salt = Int((state.seed ^ (UInt64(seat.rawValue) * 1_039) ^ (UInt64(strength) * 97)) & 0xFFFF_FFFF)
+        var chosen = best
         // Occasionally pick a nearby lower bid if EV is close (prevents “always same number”).
         if slice.count >= 2 {
             let sortedByValue = slice.sorted()
             let alt = sortedByValue[max(0, sortedByValue.firstIndex(of: best)! - 1)]
             if evaluator.expectedValue(for: best) - evaluator.expectedValue(for: alt) < 0.20 {
-                return .points((salt % 3 == 0) ? alt : best)
+                chosen = (salt % 3 == 0) ? alt : best
             }
         }
-        return .points(best)
+        return resolveFreshAuctionOpeningPoints(
+            chosen: chosen,
+            slice: slice,
+            baseSlice: baseSlice,
+            evaluator: evaluator,
+            hand: hand
+        )
+    }
+
+    /// Fresh auction only: avoid naming 31 on marginal shape (thin trump / few doubles / low make odds).
+    private func openingThirtyOneAllowed(evaluator: BidEvaluator, hand: [Domino]) -> Bool {
+        let doubles = hand.filter(\.isDouble).count
+        let e = evaluator.likelyTrumpSuit()
+        if doubles >= 2 { return true }
+        if e.trumpLength >= 4 { return true }
+        if e.trumpLength >= 3, e.hasDouble { return true }
+        if evaluator.estimateMakeProbability(bidValue: 31) >= 0.62 { return true }
+        return false
+    }
+
+    /// If `chosen` is 31+ and fails the opening gate, fall back to the strongest bid ≤30 in `slice`, then `baseSlice`.
+    private func resolveFreshAuctionOpeningPoints(
+        chosen: Int,
+        slice: [Int],
+        baseSlice: [Int],
+        evaluator: BidEvaluator,
+        hand: [Domino]
+    ) -> Contract? {
+        guard chosen >= 31 else { return .points(chosen) }
+        if openingThirtyOneAllowed(evaluator: evaluator, hand: hand) { return .points(chosen) }
+        let pickMaxEV: ([Int]) -> Int? = { vals in
+            let le30 = vals.filter { $0 <= 30 }
+            guard !le30.isEmpty else { return nil }
+            return le30.max(by: { evaluator.expectedValue(for: $0) < evaluator.expectedValue(for: $1) })
+        }
+        if let v = pickMaxEV(slice) { return .points(v) }
+        if let v = pickMaxEV(baseSlice) { return .points(v) }
+        return nil
     }
 
     /// Strength for bidding only; count bonus is capped so two big count dominoes don’t imply a 41 bid.
@@ -679,7 +722,8 @@ public struct GameAI: Sendable {
                 trump: trump,
                 trick: trick,
                 defending: defending,
-                engine: engine
+                engine: engine,
+                state: state
             )
         }
 
@@ -903,7 +947,8 @@ public struct GameAI: Sendable {
             }
 
             // Tie-break: prefer lower tile value when scores equal (avoid burning high control).
-            let metric = (score, -tileValue(d))
+            let ml = Int((gameplayPolicyOverlay?.playTieBreakBonus(state: state, seat: seat, domino: d) ?? 0) * 40)
+            let metric = (score + ml, -tileValue(d))
             let bestMetric = (bestScore, -tileValue(best))
             if metric > bestMetric {
                 best = d
@@ -934,7 +979,8 @@ public struct GameAI: Sendable {
                 trump: .none,
                 trick: trick,
                 defending: defending,
-                engine: engine
+                engine: engine,
+                state: state
             )
         }
 
@@ -1042,7 +1088,8 @@ public struct GameAI: Sendable {
                 score -= (d.countPoints >= 5 ? 28 : 10)
             }
 
-            let metric = (score, -tileValue(d))
+            let ml = Int((gameplayPolicyOverlay?.playTieBreakBonus(state: state, seat: seat, domino: d) ?? 0) * 40)
+            let metric = (score + ml, -tileValue(d))
             let bestMetric = (bestScore, -tileValue(best))
             if metric > bestMetric {
                 best = d
@@ -1124,7 +1171,8 @@ public struct GameAI: Sendable {
         trump: Trump,
         trick: Trick,
         defending: Bool,
-        engine: GameEngine
+        engine: GameEngine,
+        state: GameState
     ) -> Domino? {
         var best: Domino?
         var bestRank = Int.min
@@ -1137,22 +1185,24 @@ public struct GameAI: Sendable {
             let bidderTeam = bidder.rulesetTeam
             let bidderWonTrick = (winnerTeam == bidderTeam)
             let trickCount = t.plays.reduce(0) { $0 + $1.domino.countPoints }
-            let rank: Int
+            let baseRank: Int
             if defending {
                 if bidderWonTrick {
                     // We could not stop bidder team: shed count away from them when possible.
-                    rank = -500 - tileValue(d) - d.countPoints * 4
+                    baseRank = -500 - tileValue(d) - d.countPoints * 4
                 } else {
                     // We win the trick as defenders: bank count.
-                    rank = 500 - tileValue(d) + min(18, trickCount * 2 + d.countPoints * 2)
+                    baseRank = 500 - tileValue(d) + min(18, trickCount * 2 + d.countPoints * 2)
                 }
             } else {
                 if bidderWonTrick {
-                    rank = 500 - tileValue(d) + min(18, trickCount + d.countPoints * 2)
+                    baseRank = 500 - tileValue(d) + min(18, trickCount + d.countPoints * 2)
                 } else {
-                    rank = -500 - tileValue(d) - d.countPoints * 3
+                    baseRank = -500 - tileValue(d) - d.countPoints * 3
                 }
             }
+            let ml = Int((gameplayPolicyOverlay?.playTieBreakBonus(state: state, seat: seat, domino: d) ?? 0) * 40)
+            let rank = baseRank + ml
             if rank > bestRank || (rank == bestRank && tileValue(d) < tileValue(best ?? d)) {
                 bestRank = rank
                 best = d
