@@ -2,6 +2,10 @@ import Foundation
 
 public enum AdaptiveAIEvent: Sendable, Codable, Equatable {
     case humanBid(opened: Bool, bidValue: Int?)
+    /// Human chose an aggressive points ladder step (open ≥33 or raise by ≥2 over prior high).
+    case humanAggressiveAuctionSignal
+    /// Human bid points without a jump-style pressure step (keeps `jumpBidRate` EMA honest).
+    case humanMildPointsAuction
     case humanIllegalAttempt
     case humanBidderHandResolved(made: Bool)
     /// Human was not on the bidding team; `stoppedContract` is true when opponents failed the bid.
@@ -19,6 +23,14 @@ public enum AdaptiveAIStatsMutator {
                 stats.avgOpenBidShort.update(sample: Double(v))
                 stats.avgOpenBidLong.update(sample: Double(v))
             }
+
+        case .humanAggressiveAuctionSignal:
+            stats.jumpBidRateShort.update(sample: 1)
+            stats.jumpBidRateLong.update(sample: 1)
+
+        case .humanMildPointsAuction:
+            stats.jumpBidRateShort.update(sample: 0)
+            stats.jumpBidRateLong.update(sample: 0)
 
         case .humanIllegalAttempt:
             stats.illegalAttemptRateShort.update(sample: 1)
