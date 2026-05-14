@@ -12,6 +12,7 @@ let package = Package(
         .library(name: "GameAI", targets: ["GameAI"]),
         .library(name: "GameUI", targets: ["GameUI"]),
         .executable(name: "Domino42App", targets: ["Domino42App"]),
+        .executable(name: "TraceReplay", targets: ["TraceReplay"]),
     ],
     targets: [
         .target(
@@ -36,9 +37,18 @@ let package = Package(
                 .process("Resources"),
             ]
         ),
+        .executableTarget(
+            name: "TraceReplay",
+            dependencies: ["GameCore", "GameAI"]
+        ),
         .testTarget(
             name: "GameCoreTests",
-            dependencies: ["GameCore", "GameAI"]
+            dependencies: ["GameCore", "GameAI"],
+            exclude: [
+                "ApkParity/ApkParityTraces/README.md",
+                "ApkParity/ApkParityTraces/selfcheck_minimal.json",
+                "RegressionTraces/README.md",
+            ]
         ),
         .testTarget(
             name: "GameUISnapshotTests",
